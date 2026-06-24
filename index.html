@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>HAMBA — Move with Confidence</title>
+<meta name="description" content="South Africa's community-powered commuter intelligence platform. Real-time routes, verified fares, and live strike alerts for 15 million daily taxi commuters."/>
+<meta property="og:title" content="HAMBA — Move with Confidence"/>
+<meta property="og:description" content="The app South Africa's 15 million daily taxi commuters have been waiting for."/>
+<meta property="og:type" content="website"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --y:#F5B700;--b:#0B2545;--t:#00B3A4;--g:#F2F4F7;--w:#FFFFFF;
+  --muted:#6B7280;--green:#2D9E5F;--red:#E63946;--b2:#0d2f5e;
+  --glass:rgba(255,255,255,0.05);--glass-border:rgba(255,255,255,0.1);
+}
+html{scroll-behavior:smooth}
+body{font-family:'Poppins',sans-serif;background:var(--b);color:var(--w);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+
+/* ── TICKER ── */
+.ticker{background:var(--red);padding:10px 0;overflow:hidden;white-space:nowrap;position:relative;z-index:200}
+.ticker-track{display:inline-flex;animation:tick 32s linear infinite}
+.ticker-track span{padding:0 56px;font-size:.75rem;font-weight:600;letter-spacing:.04em;opacity:.95}
+@keyframes tick{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* ── NAV ── */
+nav{position:fixed;top:36px;left:0;right:0;z-index:100;padding:0 5vw}
+.nav-inner{
+  max-width:1200px;margin:0 auto;
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(11,37,69,.75);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border:1px solid var(--glass-border);border-radius:16px;padding:14px 24px;
+}
+.nav-logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo-h{
+  width:38px;height:38px;background:var(--y);border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.15rem;font-weight:900;color:var(--b);letter-spacing:-1px;flex-shrink:0
+}
+.logo-word{font-size:1.2rem;font-weight:800;color:var(--w);letter-spacing:.1em}
+.nav-links{display:flex;align-items:center;gap:28px}
+.nav-links a{font-size:.83rem;font-weight:500;color:rgba(255,255,255,.6);text-decoration:none;transition:color .2s}
+.nav-links a:hover{color:var(--w)}
+.nav-btn{
+  background:var(--y);color:var(--b);font-family:'Poppins',sans-serif;
+  font-weight:700;font-size:.83rem;padding:10px 22px;border-radius:10px;
+  border:none;cursor:pointer;text-decoration:none;letter-spacing:.02em;
+  transition:transform .15s,opacity .2s;white-space:nowrap
+}
+.nav-btn:hover{opacity:.9;transform:translateY(-1px)}
+@media(max-width:680px){.nav-links{display:none}}
+
+/* ── HERO ── */
+.hero{
+  min-height:100vh;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;padding:140px 5vw 80px;position:relative;overflow:hidden
+}
+/* radial glow */
+.hero::before{
+  content:'';position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 70% 50% at 20% 40%,rgba(245,183,0,.07) 0%,transparent 60%),
+    radial-gradient(ellipse 60% 50% at 80% 60%,rgba(0,179,164,.06) 0%,transparent 60%);
+  pointer-events:none
+}
+/* grid overlay */
+.hero::after{
+  content:'';position:absolute;inset:0;
+  background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
+  background-size:60px 60px;pointer-events:none;mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black 30%,transparent 100%)
+}
+
+.hero-inner{
+  max-width:1200px;width:100%;display:flex;
+  align-items:center;justify-content:space-between;gap:60px;flex-wrap:wrap;position:relative;z-index:2
+}
+.hero-left{flex:1;min-width:300px;max-width:640px}
+
+/* live badge */
+.live-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(230,57,70,.12);border:1px solid rgba(230,57,70,.35);
+  border-radius:100px;padding:8px 16px;margin-bottom:32px;
+  font-size:.78rem;font-weight:600;color:#ff8a93;cursor:default
+}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--red);animation:pulse-dot 1.6s ease-in-out infinite;flex-shrink:0}
+@keyframes pulse-dot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.65)}}
+
+.hero h1{
+  font-size:clamp(2.8rem,6vw,5.2rem);font-weight:900;
+  line-height:1.06;letter-spacing:-.03em;margin-bottom:24px
+}
+.hero h1 em{font-style:normal;color:var(--y)}
+.hero h1 .line2{display:block;color:rgba(255,255,255,.75);font-weight:300;font-size:clamp(1.4rem,3vw,2.6rem);letter-spacing:-.01em;margin-top:4px}
+
+.hero-sub{
+  font-size:clamp(.95rem,1.5vw,1.12rem);line-height:1.7;
+  color:rgba(255,255,255,.55);max-width:500px;margin-bottom:40px
+}
+
+/* waitlist form */
+.wl-form{display:flex;gap:10px;flex-wrap:wrap;max-width:480px}
+.wl-form input{
+  flex:1;min-width:200px;padding:15px 18px;border-radius:12px;
+  border:1.5px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);
+  color:var(--w);font-family:'Poppins',sans-serif;font-size:.93rem;outline:none;
+  transition:border-color .2s
+}
+.wl-form input::placeholder{color:rgba(255,255,255,.3)}
+.wl-form input:focus{border-color:var(--y)}
+.wl-btn{
+  background:var(--y);color:var(--b);font-family:'Poppins',sans-serif;font-weight:700;
+  font-size:.93rem;padding:15px 26px;border-radius:12px;border:none;cursor:pointer;
+  white-space:nowrap;transition:transform .15s,opacity .2s
+}
+.wl-btn:hover{opacity:.9;transform:translateY(-1px)}
+.wl-note{margin-top:12px;font-size:.73rem;color:rgba(255,255,255,.28);letter-spacing:.02em}
+.wl-success{
+  display:none;background:rgba(45,158,95,.12);border:1px solid var(--green);
+  border-radius:12px;padding:14px 20px;color:#6ee7a8;font-size:.9rem;font-weight:600;max-width:480px
+}
+
+/* ── PHONE MOCKUP ── */
+.phone-wrap{flex-shrink:0;position:relative}
+.phone{
+  width:clamp(240px,26vw,310px);background:#0a1628;
+  border-radius:44px;padding:22px 18px 28px;
+  border:2px solid rgba(255,255,255,.1);
+  box-shadow:0 40px 100px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.05);
+  position:relative;z-index:2
+}
+.phone-notch{width:72px;height:7px;background:rgba(255,255,255,.1);border-radius:4px;margin:0 auto 20px}
+.phone-bar{
+  background:rgba(11,37,69,.8);border-radius:14px;padding:10px 14px;
+  margin-bottom:12px;display:flex;align-items:center;justify-content:space-between
+}
+.phone-bar span{color:rgba(255,255,255,.4);font-size:.65rem}
+.phone-bar strong{color:var(--y);font-size:.82rem;font-weight:800;letter-spacing:.06em}
+.phone-alert{
+  background:rgba(230,57,70,.14);border-left:3px solid var(--red);
+  border-radius:10px;padding:9px 12px;margin-bottom:12px;
+  color:#ff8fa3;font-size:.67rem;font-weight:600;line-height:1.45
+}
+.sec-label{color:rgba(255,255,255,.3);font-size:.58rem;font-weight:700;letter-spacing:.08em;margin-bottom:6px}
+.route-card{
+  background:rgba(255,255,255,.05);border-radius:10px;
+  padding:10px 12px;margin-bottom:8px;
+  display:flex;align-items:center;justify-content:space-between
+}
+.route-card .rl{flex:1}
+.route-card .rn{font-size:.72rem;font-weight:600;color:var(--w)}
+.route-card .rt{font-size:.6rem;color:rgba(255,255,255,.35);margin-top:2px}
+.route-card .rv{font-size:.58rem;font-weight:700;margin-top:3px}
+.route-card .rp{font-size:.8rem;font-weight:700;color:var(--y)}
+.v-ok{color:var(--green)}.v-warn{color:var(--y)}
+.phone-nav{display:flex;justify-content:space-around;margin-top:16px;border-top:1px solid rgba(255,255,255,.07);padding-top:14px}
+.phone-nav span{font-size:.58rem;color:rgba(255,255,255,.28);text-align:center}
+.phone-nav span.act{color:var(--y)}
+
+/* floating glow behind phone */
+.phone-glow{
+  position:absolute;inset:-40px;
+  background:radial-gradient(ellipse at 50% 50%,rgba(245,183,0,.12) 0%,transparent 70%);
+  z-index:1;pointer-events:none
+}
+
+/* ── STATS ── */
+.stats{background:var(--y);padding:52px 5vw}
+.stats-inner{
+  max-width:1200px;margin:0 auto;
+  display:flex;justify-content:center;align-items:center;
+  gap:clamp(24px,6vw,80px);flex-wrap:wrap
+}
+.stat{text-align:center;color:var(--b)}
+.stat-n{font-size:clamp(2.2rem,4.5vw,3.4rem);font-weight:900;letter-spacing:-.03em;display:block;line-height:1}
+.stat-l{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;opacity:.6;margin-top:6px;display:block}
+
+/* ── SECTION SHELL ── */
+.sec{padding:100px 5vw}
+.sec-inner{max-width:1200px;margin:0 auto}
+.sec-chip{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(0,179,164,.1);border:1px solid rgba(0,179,164,.25);
+  border-radius:100px;padding:6px 14px;
+  font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--t);margin-bottom:20px
+}
+.sec-chip::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--t);display:block}
+.sec-h{font-size:clamp(1.9rem,3.5vw,3rem);font-weight:800;letter-spacing:-.025em;line-height:1.1;margin-bottom:18px}
+.sec-h em{font-style:normal;color:var(--y)}
+.sec-p{font-size:1rem;color:rgba(255,255,255,.5);line-height:1.75;max-width:540px;margin-bottom:56px}
+
+/* ── PROBLEM ── */
+.problem{background:linear-gradient(180deg,var(--b) 0%,#091f40 100%)}
+.pain-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px}
+.pain-card{
+  background:var(--glass);border:1px solid var(--glass-border);
+  border-radius:20px;padding:28px;
+  transition:transform .25s,border-color .25s,background .25s;cursor:default
+}
+.pain-card:hover{transform:translateY(-4px);border-color:rgba(245,183,0,.25);background:rgba(255,255,255,.08)}
+.pain-icon{font-size:1.8rem;margin-bottom:14px;display:block}
+.pain-card h3{font-size:.95rem;font-weight:700;margin-bottom:8px}
+.pain-card p{font-size:.82rem;color:rgba(255,255,255,.45);line-height:1.65}
+
+/* ── FEATURES ── */
+.features{background:var(--g)}
+.features .sec-chip{background:rgba(0,179,164,.08);border-color:rgba(0,179,164,.2)}
+.features .sec-h{color:var(--b)}
+.features .sec-h em{color:var(--t)}
+.features .sec-p{color:var(--muted)}
+.feat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px}
+.feat-card{
+  background:var(--w);border-radius:20px;padding:30px;
+  box-shadow:0 4px 24px rgba(11,37,69,.08);
+  transition:transform .25s,box-shadow .25s;cursor:default
+}
+.feat-card:hover{transform:translateY(-4px);box-shadow:0 12px 40px rgba(11,37,69,.14)}
+.feat-tag{
+  display:inline-block;background:rgba(245,183,0,.12);color:#8a6200;
+  font-size:.65rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  padding:4px 10px;border-radius:6px;margin-bottom:16px
+}
+.feat-card h3{font-size:1rem;font-weight:700;color:var(--b);margin-bottom:10px}
+.feat-card h3 span{margin-right:8px}
+.feat-card p{font-size:.83rem;color:var(--muted);line-height:1.65}
+
+/* ── HOW IT WORKS ── */
+.how{background:var(--b);position:relative;overflow:hidden}
+.how::before{
+  content:'';position:absolute;top:-200px;right:-200px;
+  width:600px;height:600px;border-radius:50%;
+  background:radial-gradient(circle,rgba(0,179,164,.06) 0%,transparent 70%);
+  pointer-events:none
+}
+.steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:32px;max-width:1200px;position:relative}
+/* connector line */
+.steps::before{
+  content:'';position:absolute;top:24px;left:24px;right:24px;height:1px;
+  background:linear-gradient(90deg,var(--y),var(--t),transparent);
+  opacity:.2;pointer-events:none
+}
+.step-n{
+  width:48px;height:48px;border-radius:14px;background:var(--y);
+  color:var(--b);font-size:1.2rem;font-weight:900;
+  display:flex;align-items:center;justify-content:center;margin-bottom:18px;flex-shrink:0
+}
+.step h3{font-size:1rem;font-weight:700;margin-bottom:10px}
+.step p{font-size:.83rem;color:rgba(255,255,255,.45);line-height:1.65}
+
+/* ── TRUST ── */
+.trust{
+  background:linear-gradient(135deg,var(--t) 0%,#008f82 100%);
+  padding:72px 5vw;text-align:center
+}
+.trust blockquote{
+  font-size:clamp(1.2rem,2.5vw,1.85rem);font-weight:700;
+  color:var(--b);max-width:740px;margin:0 auto 28px;line-height:1.4
+}
+.trust blockquote::before{content:'\201C';font-size:3rem;color:rgba(11,37,69,.2);line-height:0;vertical-align:-.5rem;margin-right:4px}
+.trust-badges{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.badge{
+  background:rgba(11,37,69,.1);color:var(--b);border-radius:100px;
+  padding:8px 16px;font-size:.76rem;font-weight:700;letter-spacing:.02em
+}
+
+/* ── BOTTOM CTA ── */
+.cta-sec{
+  background:linear-gradient(180deg,#091f40 0%,var(--b) 100%);
+  padding:120px 5vw;text-align:center;position:relative;overflow:hidden
+}
+.cta-sec::before{
+  content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:800px;height:400px;
+  background:radial-gradient(ellipse,rgba(245,183,0,.06) 0%,transparent 70%);
+  pointer-events:none
+}
+.cta-sec h2{
+  font-size:clamp(2rem,4vw,3.5rem);font-weight:900;letter-spacing:-.03em;
+  max-width:600px;margin:0 auto 18px;line-height:1.1
+}
+.cta-sec h2 em{font-style:normal;color:var(--y)}
+.cta-sec p{font-size:1rem;color:rgba(255,255,255,.45);max-width:420px;margin:0 auto 40px;line-height:1.7}
+.cta-sec .wl-form{max-width:460px;margin:0 auto}
+.cta-sec .wl-note{text-align:center}
+.cta-sec .wl-success{margin:0 auto}
+.partner-note{margin-top:24px;font-size:.78rem;color:rgba(255,255,255,.25)}
+.partner-note a{color:var(--t);text-decoration:none}
+.partner-note a:hover{text-decoration:underline}
+
+/* ── FOOTER ── */
+footer{
+  background:var(--b);border-top:1px solid rgba(255,255,255,.07);
+  padding:36px 5vw 0;
+}
+.footer-inner{
+  max-width:1200px;margin:0 auto;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;
+  padding-bottom:28px;
+}
+.footer-logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+footer p{font-size:.75rem;color:rgba(255,255,255,.2)}
+.footer-links{display:flex;gap:24px}
+.footer-links a{font-size:.75rem;color:rgba(255,255,255,.25);text-decoration:none;transition:color .2s}
+.footer-links a:hover{color:var(--y)}
+.footer-bottom{
+  max-width:1200px;margin:0 auto;
+  border-top:1px solid rgba(255,255,255,.07);
+  padding:16px 0 24px;
+  text-align:center;
+  font-size:.72rem;
+  color:rgba(255,255,255,.22);
+  letter-spacing:.02em;
+}
+.footer-bottom a{color:var(--t);text-decoration:none;font-weight:600;transition:opacity .2s}
+.footer-bottom a:hover{opacity:.75}
+
+/* ── ANIMATIONS ── */
+.reveal{opacity:0;transform:translateY(32px);transition:opacity .65s ease,transform .65s ease}
+.reveal.in{opacity:1;transform:translateY(0)}
+.reveal-l{opacity:0;transform:translateX(-32px);transition:opacity .65s ease,transform .65s ease}
+.reveal-l.in{opacity:1;transform:translateX(0)}
+.reveal-r{opacity:0;transform:translateX(32px);transition:opacity .65s ease,transform .65s ease}
+.reveal-r.in{opacity:1;transform:translateX(0)}
+
+/* counter */
+.count{display:inline}
+
+/* ── RESPONSIVE ── */
+@media(max-width:800px){
+  .hero-inner{flex-direction:column;text-align:center}
+  .hero-left{max-width:100%}
+  .hero-sub,.wl-form{max-width:100%}
+  .live-badge{margin:0 auto 32px}
+  .phone-wrap{display:none}
+  .steps::before{display:none}
+  footer .footer-inner{flex-direction:column;align-items:flex-start}
+}
+@media(max-width:500px){
+  .wl-form{flex-direction:column}
+  .wl-form input,.wl-btn{width:100%}
+}
+</style>
+</head>
+<body>
+
+<!-- TICKER -->
+<div class="ticker" aria-label="Live alerts">
+  <div class="ticker-track">
+    <span>⚠️ Strike reported on Soweto → CBD routes — 14,312 commuters rerouted in real-time</span>
+    <span>✅ Fare confirmed on Route 45: R18 — verified by 34 commuters in the last hour</span>
+    <span>📍 Baragwanath Rank: High congestion — reported 6 minutes ago by 12 commuters</span>
+    <span>⚠️ Road block on N1 South — Route 72 via Mayfair is clear</span>
+    <span>✅ Park Station rank: Normal flow — 23 live reports today</span>
+    <span>🔔 New route mapped: Diepsloot → Sandton confirmed by 9 commuters</span>
+    <span>⚠️ Strike reported on Soweto → CBD routes — 14,312 commuters rerouted in real-time</span>
+    <span>✅ Fare confirmed on Route 45: R18 — verified by 34 commuters in the last hour</span>
+    <span>📍 Baragwanath Rank: High congestion — reported 6 minutes ago by 12 commuters</span>
+    <span>⚠️ Road block on N1 South — Route 72 via Mayfair is clear</span>
+    <span>✅ Park Station rank: Normal flow — 23 live reports today</span>
+    <span>🔔 New route mapped: Diepsloot → Sandton confirmed by 9 commuters</span>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav aria-label="Main navigation">
+  <div class="nav-inner">
+    <a href="#" class="nav-logo">
+      <div class="logo-h">H</div>
+      <span class="logo-word">HAMBA</span>
+    </a>
+    <div class="nav-links">
+      <a href="#problem">The Problem</a>
+      <a href="#solution">Solution</a>
+      <a href="#how">How It Works</a>
+    </div>
+    <a href="#waitlist" class="nav-btn">Join Waitlist</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" aria-label="Hero">
+  <div class="hero-inner">
+    <div class="hero-left reveal-l">
+      <div class="live-badge">
+        <span class="live-dot"></span>
+        Live · Strike on Soweto → CBD · 14,312 affected
+      </div>
+      <h1>
+        South Africa's taxis carry<br>
+        <em>15 million people.</em>
+        <span class="line2">None of them had an app.</span>
+      </h1>
+      <p class="hero-sub">HAMBA is the community-powered platform giving every SA commuter real-time routes, verified fares, and early strike warnings — in the language they speak, on the phone they own.</p>
+      <div class="wl-form" id="hf">
+        <input type="email" id="he" placeholder="your@email.com" autocomplete="email" aria-label="Email address"/>
+        <button class="wl-btn" onclick="signup('h')">Get Early Access</button>
+      </div>
+      <div class="wl-success" id="hs">✅ You're on the list. We'll reach out before launch.</div>
+      <p class="wl-note">No spam. No card. Launching in Johannesburg first.</p>
+    </div>
+
+    <!-- PHONE MOCKUP -->
+    <div class="phone-wrap reveal-r">
+      <div class="phone-glow"></div>
+      <div class="phone">
+        <div class="phone-notch"></div>
+        <div class="phone-bar">
+          <span>☀️ Morning, Sipho</span>
+          <strong>HAMBA</strong>
+        </div>
+        <div class="phone-alert">⚠️ Strike on Soweto → CBD. Tap for alternatives →</div>
+        <div class="sec-label">ALTERNATIVE ROUTES</div>
+        <div class="route-card">
+          <div class="rl">
+            <div class="rn">Route 72 · Via Mayfair</div>
+            <div class="rt">38 min · 8 live reports</div>
+            <div class="rv v-ok">✅ Verified</div>
+          </div>
+          <div class="rp">R20</div>
+        </div>
+        <div class="route-card">
+          <div class="rl">
+            <div class="rn">Route 91 + connection</div>
+            <div class="rt">51 min · 2 reports</div>
+            <div class="rv v-warn">🟡 Unconfirmed</div>
+          </div>
+          <div class="rp">R24</div>
+        </div>
+        <div class="route-card">
+          <div class="rl">
+            <div class="rn">Route 45 Direct</div>
+            <div class="rt">Strike route — avoid</div>
+            <div class="rv" style="color:var(--red)">🔴 Disrupted</div>
+          </div>
+          <div class="rp" style="color:rgba(255,255,255,.3)">—</div>
+        </div>
+        <div class="phone-nav">
+          <span class="act">🏠<br>Home</span>
+          <span>🗺️<br>Routes</span>
+          <span>⚠️<br>Alerts</span>
+          <span>📍<br>Ranks</span>
+          <span>👤<br>Me</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats" aria-label="Key statistics">
+  <div class="stats-inner">
+    <div class="stat reveal">
+      <span class="stat-n"><span class="count" data-target="15" data-suffix="M+">0</span></span>
+      <span class="stat-l">Daily Taxi Commuters</span>
+    </div>
+    <div class="stat reveal">
+      <span class="stat-n">R<span class="count" data-target="90" data-suffix="bn">0</span></span>
+      <span class="stat-l">Annual Industry Value</span>
+    </div>
+    <div class="stat reveal">
+      <span class="stat-n"><span class="count" data-target="0" data-suffix="">0</span></span>
+      <span class="stat-l">Dedicated Apps (Until Now)</span>
+    </div>
+    <div class="stat reveal">
+      <span class="stat-n"><span class="count" data-target="11" data-suffix="">0</span></span>
+      <span class="stat-l">SA Languages Supported</span>
+    </div>
+  </div>
+</div>
+
+<!-- PROBLEM -->
+<section class="sec problem" id="problem" aria-labelledby="prob-h">
+  <div class="sec-inner">
+    <div class="sec-chip">The Problem</div>
+    <h2 class="sec-h" id="prob-h">Every morning, millions leave home <em>not knowing.</em></h2>
+    <p class="sec-p">Not knowing the fare. Not knowing if there's a strike. Not knowing which taxi to take, or where to board. They ask strangers. They guess. They wait.</p>
+    <div class="pain-grid">
+      <div class="pain-card reveal">
+        <span class="pain-icon">💸</span>
+        <h3>Fares change without warning</h3>
+        <p>No posted rates. No official guide. Commuters pay whatever drivers charge and have no way to verify if they're being overcharged.</p>
+      </div>
+      <div class="pain-card reveal">
+        <span class="pain-icon">⚠️</span>
+        <h3>Strike days are a blind spot</h3>
+        <p>People only find out about strikes when they arrive at an empty rank — already late for work, school, or hospital.</p>
+      </div>
+      <div class="pain-card reveal">
+        <span class="pain-icon">🗺️</span>
+        <h3>Routes aren't on any map</h3>
+        <p>Google Maps doesn't know which taxi goes where. New commuters in a city rely entirely on word-of-mouth and trial and error.</p>
+      </div>
+      <div class="pain-card reveal">
+        <span class="pain-icon">📍</span>
+        <h3>Rank locations are tribal knowledge</h3>
+        <p>If you're new to a city, finding the right rank for your destination is a daily gamble with your time and money.</p>
+      </div>
+      <div class="pain-card reveal">
+        <span class="pain-icon">🔇</span>
+        <h3>No voice. No recourse.</h3>
+        <p>Overcharged? Unsafe rank? There's nowhere to report it and no system that listens — until now.</p>
+      </div>
+      <div class="pain-card reveal">
+        <span class="pain-icon">📱</span>
+        <h3>WhatsApp groups aren't enough</h3>
+        <p>Real-time info exists — scattered across thousands of community groups. No one has aggregated it. Until now.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="sec features" id="solution" aria-labelledby="feat-h">
+  <div class="sec-inner">
+    <div class="sec-chip">The Solution</div>
+    <h2 class="sec-h" id="feat-h">One app. Every route. <em>Real-time.</em></h2>
+    <p class="sec-p">HAMBA crowd-sources intelligence from millions of daily commuters and delivers it before you leave the house — in the language you speak, on the data budget you have.</p>
+    <div class="feat-grid">
+      <div class="feat-card reveal">
+        <div class="feat-tag">Core</div>
+        <h3><span>🗺️</span>Route Finder</h3>
+        <p>Search by landmark, not address. Find which taxi to take, which rank to board from, and how many connections you need — with live status.</p>
+      </div>
+      <div class="feat-card reveal">
+        <div class="feat-tag">Core</div>
+        <h3><span>💰</span>Live Fare Board</h3>
+        <p>Crowd-reported fares updated in real-time. Know what to pay before you board. Report overcharging in two taps — anonymously.</p>
+      </div>
+      <div class="feat-card reveal">
+        <div class="feat-tag">Critical</div>
+        <h3><span>⚠️</span>Strike & Disruption Alerts</h3>
+        <p>Early warning before you leave home. Community-powered. Pushed to your specific route before chaos hits the ranks.</p>
+      </div>
+      <div class="feat-card reveal">
+        <div class="feat-tag">Safety</div>
+        <h3><span>📍</span>Rank Directory</h3>
+        <p>GPS location, photos, safety ratings, operating hours, and real user tips for every major rank in your city.</p>
+      </div>
+      <div class="feat-card reveal">
+        <div class="feat-tag">Personal</div>
+        <h3><span>🔔</span>My Commute</h3>
+        <p>Save your daily route. Get an automatic morning status update. Know before you go — every single day, without opening the app.</p>
+      </div>
+      <div class="feat-card reveal">
+        <div class="feat-tag">Community</div>
+        <h3><span>📢</span>Report Anything</h3>
+        <p>Fare, strike, overcrowding, safety incident, road block. Every report — anonymous if you choose — makes the whole network stronger.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="sec how" id="how" aria-labelledby="how-h">
+  <div class="sec-inner">
+    <div class="sec-chip">How It Works</div>
+    <h2 class="sec-h" id="how-h">Built by commuters. <em>For commuters.</em></h2>
+    <p class="sec-p" style="color:rgba(255,255,255,.45)">HAMBA gets smarter every time someone boards a taxi, reports a fare, or flags a strike. The community is the product.</p>
+    <div class="steps">
+      <div class="step reveal">
+        <div class="step-n">1</div>
+        <h3>You report your fare</h3>
+        <p>After boarding, tap what you paid. 3 seconds. Your report instantly updates the live fare for everyone on that route.</p>
+      </div>
+      <div class="step reveal">
+        <div class="step-n">2</div>
+        <h3>Alerts trigger automatically</h3>
+        <p>When enough commuters report a disruption on the same route, HAMBA pushes an early warning to everyone heading that way.</p>
+      </div>
+      <div class="step reveal">
+        <div class="step-n">3</div>
+        <h3>Routes get verified</h3>
+        <p>Every route needs 8+ independent confirmations before it's marked Verified. Trust isn't assumed — it's earned by the community.</p>
+      </div>
+      <div class="step reveal">
+        <div class="step-n">4</div>
+        <h3>The network compounds</h3>
+        <p>More users → better data → more value → more users. The community moat is HAMBA's defensibility. It cannot be replicated.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TRUST -->
+<div class="trust" role="complementary">
+  <blockquote>No one should start their day not knowing if there's a strike, what the fare is, or which taxi to take.</blockquote>
+  <div class="trust-badges">
+    <span class="badge">🌍 Built for South Africa</span>
+    <span class="badge">📱 Under 15MB · Low-Data Mode</span>
+    <span class="badge">🔇 Anonymous Reporting</span>
+    <span class="badge">🌐 All 11 SA Languages</span>
+    <span class="badge">📶 Offline Capable</span>
+    <span class="badge">🤝 Community-Verified Data</span>
+  </div>
+</div>
+
+<!-- BOTTOM CTA -->
+<section class="cta-sec" id="waitlist" aria-labelledby="cta-h">
+  <div class="sec-chip" style="margin:0 auto 20px">Early Access</div>
+  <h2 id="cta-h">Be first when <em>HAMBA</em> launches.</h2>
+  <p>Launching in Johannesburg first. Get early access, founding community status, and ambassador opportunities.</p>
+  <div class="wl-form" id="bf">
+    <input type="email" id="be" placeholder="your@email.com" autocomplete="email" aria-label="Email address"/>
+    <button class="wl-btn" onclick="signup('b')">Join the Waitlist</button>
+  </div>
+  <div class="wl-success" id="bs">✅ You're on the list. We'll reach out before launch.</div>
+  <p class="wl-note">No spam. No card. Just early access.</p>
+  <p class="partner-note" style="margin-top:32px">Investors &amp; partnership inquiries: <a href="mailto:partners@hamba.co.za">partners@hamba.co.za</a></p>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <a href="#" class="footer-logo">
+      <div class="logo-h" style="width:32px;height:32px;font-size:.95rem;border-radius:8px">H</div>
+      <span class="logo-word" style="font-size:1rem">HAMBA</span>
+    </a>
+    <p>© 2026 HAMBA · Move with Confidence.</p>
+    <div class="footer-links">
+      <a href="#">Privacy</a>
+      <a href="mailto:partners@hamba.co.za">Partners</a>
+      <a href="mailto:jasonm@coaibakersfield.com">Contact</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    © 2026 HAMBA · Move with Confidence. · Powered by <a href="https://coaibakersfield.com" target="_blank" rel="noopener">Chaotically Organized AI</a>
+  </div>
+</footer>
+
+<script>
+// ── WAITLIST ──
+function signup(s){
+  const eEl=document.getElementById(s==='h'?'he':'be');
+  const fEl=document.getElementById(s==='h'?'hf':'bf');
+  const mEl=document.getElementById(s==='h'?'hs':'bs');
+  const em=eEl.value.trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){
+    eEl.style.borderColor='var(--red)';eEl.focus();
+    setTimeout(()=>eEl.style.borderColor='',2000);return
+  }
+  fEl.style.display='none';mEl.style.display='block';
+  console.log('Waitlist:',em);
+  // TODO: POST to Supabase/Mailchimp
+}
+['he','be'].forEach(id=>{
+  const el=document.getElementById(id);
+  if(el)el.addEventListener('keydown',e=>{if(e.key==='Enter')signup(id==='he'?'h':'b')})
+});
+
+// ── SCROLL REVEAL ──
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');obs.unobserve(e.target)}})
+},{threshold:.1});
+document.querySelectorAll('.reveal,.reveal-l,.reveal-r').forEach(el=>obs.observe(el));
+
+// ── ANIMATED COUNTERS ──
+const cobs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(!e.isIntersecting)return;
+    const el=e.target;
+    const target=+el.dataset.target;
+    const suffix=el.dataset.suffix||'';
+    let start=0;const dur=1800;const step=16;
+    const inc=target/(dur/step);
+    const t=setInterval(()=>{
+      start=Math.min(start+inc,target);
+      el.textContent=Math.floor(start)+suffix;
+      if(start>=target)clearInterval(t)
+    },step);
+    cobs.unobserve(el)
+  })
+},{threshold:.5});
+document.querySelectorAll('.count').forEach(el=>cobs.observe(el));
+
+// ── NAV SCROLL HIDE/SHOW ──
+let lastY=0;
+window.addEventListener('scroll',()=>{
+  const nav=document.querySelector('nav');
+  const y=window.scrollY;
+  if(y>80){
+    nav.style.opacity=y>lastY&&y>200?'0':'1';
+    nav.style.transform=y>lastY&&y>200?'translateY(-20px)':'translateY(0)';
+    nav.style.transition='opacity .3s,transform .3s';
+  }else{nav.style.opacity='1';nav.style.transform='translateY(0)'}
+  lastY=y
+},{passive:true});
+</script>
+</body>
+</html>
