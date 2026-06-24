@@ -1,0 +1,27 @@
+{
+  "name": "hamba",
+  "version": "1.0.0",
+  "description": "South Africa's community-powered commuter intelligence platform. Real-time routes, verified fares, and live strike alerts for 15 million daily taxi commuters.",
+  "main": "index.html",
+  "scripts": {
+    "dev": "python3 -m http.server 8000 || python -m SimpleHTTPServer 8000",
+    "preview": "python3 -m http.server 8000 || python -m SimpleHTTPServer 8000"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jasonmanuel-cmd/HAMBA.git"
+  },
+  "keywords": [
+    "transportation",
+    "commuter",
+    "south-africa",
+    "taxi",
+    "analytics"
+  ],
+  "author": "Jason Manuel",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/jasonmanuel-cmd/HAMBA/issues"
+  },
+  "homepage": "https://github.com/jasonmanuel-cmd/HAMBA#readme"
+}
